@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Keywords and Description -->
+    <meta name="description" content="A fun Mad Libs-style game for kids to learn about AI and Computer Science. Fill in the blanks to create a silly story and discover how coding, robotics, and algorithms can change the world.">
+    <meta name="keywords" content="AI for kids, learn to code, computer science game, Mad Libs, educational game, coding for children, artificial intelligence, robotics, STEM, EdTech, programming basics, theCoderSchool">
+
+    <title>AI & CS Mad Libs Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .logo-font {
+            font-family: 'Russo One', sans-serif;
+        }
+        .scifi-font {
+            font-family: 'Audiowide', sans-serif;
+        }
+        .gradient-bg {
+            /* Updated background gradient with the new green */
+            background: linear-gradient(135deg, #90ee90 0%, #00A300 100%);
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        .input-field {
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 163, 0, 0.5);
+        }
+        .story-text {
+            line-height: 2;
+            font-size: 1.1rem;
+        }
+        .story-text span {
+            font-weight: 700;
+            color: #006400; /* Darker Green for contrast */
+            padding: 2px 6px;
+            border-radius: 6px;
+            background-color: rgba(0, 163, 0, 0.2); /* Light Green BG */
+        }
+        /* Custom modal styles */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        /* Custom button colors */
+        .btn-custom-green {
+            background-color: #00FF00;
+            color: #005a00; /* Darker text for better contrast */
+        }
+        .btn-custom-green:hover {
+            background-color: #00DD00; /* A slightly darker green for hover */
+        }
+        .btn-play-again {
+            background-color: #00d100;
+        }
+        .btn-play-again:hover {
+            background-color: #00b800;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-3xl mx-auto">
+        <div id="game-container" class="card rounded-2xl shadow-2xl p-6 sm:p-10 text-center">
+            <a href="https://www.thecoderschool.com/" target="_blank" class="no-underline">
+                <h1 class="scifi-font text-3xl sm:text-4xl font-bold mb-2" style="color: #A020F0;">The Super-Powered World <br> of AI & Code!</h1>
+            </a>
+            <a href="https://www.thecoderschool.com/" target="_blank" class="no-underline">
+                <p class="text-2xl text-green-600 font-semibold italic">Learn to code, change the world®.</p>
+            </a>
+            <a href="https://www.thecoderschool.com/" target="_blank" class="inline-block mt-2 no-underline">
+                <p class="logo-font text-3xl text-gray-800 tracking-wider">theCoderSchool</p>
+            </a>
+            <p class="text-gray-600 mt-4 mb-8">Fill in the blanks below to create a silly story and learn why coding is so cool.</p>
+
+            <!-- Mad Libs Form -->
+            <form id="madLibsForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- This form will be populated by JavaScript -->
+            </form>
+
+            <button id="generateStoryBtn" class="mt-8 w-full sm:w-auto btn-custom-green font-bold py-3 px-10 rounded-full text-lg shadow-lg transform hover:scale-105 transition-transform duration-300">
+                Create My Story!
+            </button>
+        </div>
+
+        <!-- Story Display -->
+        <div id="story-container" class="hidden card rounded-2xl shadow-2xl p-8 sm:p-12">
+            <h2 class="scifi-font text-3xl font-bold text-gray-800 mb-6 text-center">Your Awesome Adventure!</h2>
+            <p id="story-output" class="story-text text-gray-700"></p>
+            
+            <div class="text-center mt-8">
+                 <a href="https://www.thecoderschool.com/" target="_blank" class="no-underline">
+                    <p class="text-2xl text-green-600 font-semibold italic">Learn to code, change the world®.</p>
+                </a>
+                <a href="https://www.thecoderschool.com/" target="_blank" class="inline-block mt-2 no-underline">
+                    <p class="logo-font text-3xl text-gray-800 tracking-wider">theCoderSchool</p>
+                </a>
+            </div>
+
+            <div class="text-center mt-4">
+                <button id="playAgainBtn" class="btn-play-again text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    Play Again
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Modal for Validation -->
+    <div id="validationModal" class="modal-backdrop hidden">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold text-red-600 mb-4">Oops!</h3>
+            <p class="text-gray-700 mb-6">Please fill out all the fields to create your story.</p>
+            <button id="closeModalBtn" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-full">
+                Got it!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Element References ---
+            const form = document.getElementById('madLibsForm');
+            const generateStoryBtn = document.getElementById('generateStoryBtn');
+            const gameContainer = document.getElementById('game-container');
+            const storyContainer = document.getElementById('story-container');
+            const storyOutput = document.getElementById('story-output');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            const validationModal = document.getElementById('validationModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+
+            // --- Word List for the Form ---
+            // An array of objects to easily generate the form fields.
+            const words = [
+                { id: 'adjective1', label: 'Adjective' },
+                { id: 'noun1', label: 'Noun (plural)' },
+                { id: 'verb1', label: 'Verb (ending in -ing)' },
+                { id: 'place1', label: 'A Place' },
+                { id: 'adjective2', label: 'Adjective' },
+                { id: 'adjective3', label: 'Adjective' },
+                { id: 'noun2', label: 'A Noun' },
+                { id: 'adjective4', label: 'Adjective' },
+                { id: 'verb2', label: 'Verb' },
+                { id: 'noun3', label: 'A Noun' },
+                { id: 'verb3', label: 'Verb' },
+                { id: 'famousPerson', label: 'Famous Person' }
+            ];
+
+            // --- Function to Create Form Fields ---
+            function createFormFields() {
+                let formHTML = '';
+                words.forEach(word => {
+                    formHTML += `
+                        <div class="relative">
+                            <input type="text" id="${word.id}" name="${word.id}" class="input-field w-full px-4 py-3 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-green-500 peer" placeholder=" ">
+                            <label for="${word.id}" class="absolute text-base text-gray-500 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-white px-2 peer-focus:px-2 peer-focus:text-green-700 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-2">
+                                ${word.label}
+                            </label>
+                        </div>
+                    `;
+                });
+                form.innerHTML = formHTML;
+            }
+
+            // --- Function to Show Custom Modal ---
+            function showModal() {
+                validationModal.classList.remove('hidden');
+            }
+
+            // --- Function to Hide Custom Modal ---
+            function hideModal() {
+                validationModal.classList.add('hidden');
+            }
+
+            // --- Function to Generate the Story ---
+            function generateStory() {
+                // 1. Collect values and validate
+                const values = {};
+                let allFieldsFilled = true;
+                words.forEach(word => {
+                    const input = document.getElementById(word.id);
+                    if (input.value.trim() === '') {
+                        allFieldsFilled = false;
+                    }
+                    values[word.id] = `<span>${input.value.trim() || '...'}</span>`;
+                });
+
+                if (!allFieldsFilled) {
+                    showModal();
+                    return; // Stop the function if fields are empty
+                }
+
+                // 2. Create the story template
+                const story = `
+                    Learning to code is like getting a <strong>superpower</strong><span style='font-size: 1.5em;'>💪</span>! With just a keyboard<span style='font-size: 1.5em;'>⌨️</span> and a ${values.adjective1} idea, you can build your own ${values.noun1}. 
+                    Imagine creating an app<span style='font-size: 1.5em;'>📱</span> that helps people with ${values.verb1} all over ${values.place1}. That's what computer science is all about!
+                    <br><br>
+                    And with Artificial Intelligence, or AI, you can teach a computer to be ${values.adjective2} and ${values.adjective3}. 
+                    You could build a robot friend<span style='font-size: 1.5em;'>🤖</span> that helps you with your ${values.noun2} or even tells ${values.adjective4} jokes<span style='font-size: 1.5em;'>😂</span>. 
+                    It might sound complicated, but it all starts with learning to ${values.verb2} one line of code at a time. 
+                    So, grab your ${values.noun3} and get ready to ${values.verb3} the future<span style='font-size: 1.5em;'>🚀</span>, just like ${values.famousPerson}!
+                `;
+
+                // 3. Display the story and switch views
+                storyOutput.innerHTML = story;
+                gameContainer.classList.add('hidden');
+                storyContainer.classList.remove('hidden');
+            }
+
+            // --- Function to Reset the Game ---
+            function resetGame() {
+                form.reset(); // Clear all input fields
+                storyContainer.classList.add('hidden');
+                gameContainer.classList.remove('hidden');
+            }
+
+            // --- Event Listeners ---
+            generateStoryBtn.addEventListener('click', generateStory);
+            playAgainBtn.addEventListener('click', resetGame);
+            closeModalBtn.addEventListener('click', hideModal);
+            // Close modal if user clicks on the backdrop
+            validationModal.addEventListener('click', (e) => {
+                if (e.target === validationModal) {
+                    hideModal();
+                }
+            });
+
+            // --- Initial Setup ---
+            createFormFields();
+        });
+    </script>
+</body>
+</html>
